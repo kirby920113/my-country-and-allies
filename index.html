@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>我的國家和邦交國</title>
-<meta name="claude:search" content="我的國家和邦交國：可像切換頻道一樣瀏覽中華民國與邦交國的網頁，顯示國旗、首都、目前時間、時區與國慶日。">
+<meta name="claude:search" content="我的國家和邦交國：可像切換頻道一樣瀏覽中華民國與邦交國的網頁，顯示國旗、首都、目前時間與時區。">
 <style>
 :root{--bg:#e8eef3;--card:#fff;--ink:#14233b;--line:#c9d1da;--accent:#0b4f8a;color-scheme:light}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1724;--card:#182436;--ink:#eef3f8;--line:#34455d;--accent:#7ab8ee;color-scheme:dark}}
@@ -15,19 +15,20 @@ body{margin:0;padding:24px 12px;background:var(--bg);color:var(--ink);font-famil
 main{max-width:860px;margin:auto}
 h1{text-align:center;color:var(--accent);margin:0 0 20px}
 .tv{background:var(--card);border:2px solid var(--line);border-radius:12px;overflow:hidden}
-.flag{height:260px;padding:20px;display:flex;align-items:center;justify-content:center;border-bottom:2px solid var(--line)}
+.flag{height:180px;padding:12px;display:flex;align-items:center;justify-content:center;border-bottom:2px solid var(--line)}
 .flag img{max-width:100%;max-height:100%;filter:drop-shadow(0 0 2px #0006)}
 table{width:100%;border-collapse:collapse;text-align:center;font-size:1.15rem}
-th,td{padding:12px 8px;border-bottom:2px solid var(--line)}
+th,td{height:60px;padding:2px 6px;line-height:1.3;border-bottom:2px solid var(--line)}
 th{width:38%;border-right:2px solid var(--line);font-weight:600}
-#time{font-size:1.7rem;font-variant-numeric:tabular-nums}
-small{display:block;opacity:.75}
+#time{font-size:1.4rem;font-variant-numeric:tabular-nums}
+small{display:block;white-space:nowrap;font-size:min(.85rem,3.1vw);opacity:.75}
 .remote{display:flex;justify-content:space-between;align-items:center;margin:14px 0}
 button{font:inherit;color:inherit;background:var(--card);border:2px solid var(--line);border-radius:8px;padding:10px 14px;cursor:pointer}
 button[aria-pressed=true]{border-color:var(--accent);background:var(--accent);color:var(--card)}
 button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .list{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px}
 .list button{text-align:center}
+.long{display:block;white-space:nowrap;font-size:min(.9rem,3.6vw)}
 </style>
 </head>
 <body>
@@ -36,11 +37,11 @@ button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 <section class="tv">
   <div class="flag"><img id="flag" alt=""></div>
   <table>
-    <tr><th>國家名稱</th><td id="name"></td></tr>
+    <tr><th>國家</th><td id="name"></td></tr>
     <tr><th>首都</th><td id="cap"></td></tr>
-    <tr><th>目前時間</th><td><span id="time"></span><small id="date"></small></td></tr>
-    <tr><th>該國時區</th><td id="zone"></td></tr>
-    <tr><th>國慶日</th><td id="day"></td></tr>
+    <tr><th>時間</th><td><span id="time"></span><small id="date"></small></td></tr>
+    <tr><th>時區</th><td id="zone"></td></tr>
+    <tr><th>與我國時差</th><td id="diff"></td></tr>
   </table>
 </section>
 <div class="remote">
@@ -62,14 +63,17 @@ const C=[
 ["gt","瓜地馬拉","Guatemala","瓜地馬拉市","Guatemala City","America/Guatemala","UTC−6","09月15日"],
 ["ht","海地","Haiti","太子港","Port-au-Prince","America/Port-au-Prince","UTC−5<br>UTC−4（夏令時）","01月01日"],
 ["py","巴拉圭","Paraguay","亞松森","Asunción","America/Asuncion","UTC−3","05月15日"],
-["kn","聖克","Saint Kitts and Nevis","巴士底","Basseterre","America/St_Kitts","UTC−4","09月19日"],
+["kn","聖克里斯多福及尼維斯","Saint Kitts and Nevis","巴士底","Basseterre","America/St_Kitts","UTC−4","09月19日"],
 ["lc","聖露西亞","Saint Lucia","卡斯翠市","Castries City","America/St_Lucia","UTC−4","12月13日"],
-["vc","聖文森","Saint Vincent and the Grenadines","金石城","Kingstown","America/St_Vincent","UTC−4","10月27日"]
+["vc","聖文森及格瑞那丁","Saint Vincent and the Grenadines","金石城","Kingstown","America/St_Vincent","UTC−4","10月27日"]
 ];
 const $=id=>document.getElementById(id);
 let i=0;
 function tick(){
   const now=new Date(),timeZone=C[i][5];
+  const wall=tz=>new Date(now.toLocaleString("en-US",{timeZone:tz}));
+  const h=Math.round((wall(timeZone)-wall("Asia/Taipei"))/36e5);
+  $("diff").textContent=h?`${h>0?"快":"慢"}${Math.abs(h)}小時`:"無時差";
   $("time").textContent=now.toLocaleTimeString("zh-TW",{timeZone,hourCycle:"h23"});
   $("date").textContent=now.toLocaleDateString("zh-TW",{timeZone,year:"numeric",month:"long",day:"numeric",weekday:"long"});
 }
@@ -78,17 +82,16 @@ function show(n){
   const [code,zh,en,cz,ce,,zone,day]=C[i];
   $("flag").src=FLAGS[code];
   $("flag").alt=zh+"國旗";
-  $("name").innerHTML=`${zh.replace("及","<br>及<br>")}<small>${en}</small>`;
+  $("name").innerHTML=`<span class="${zh.length>7?"long":""}">${zh}</span><small>${en}</small>`;
   $("cap").innerHTML=`${cz}<small>${ce}</small>`;
   $("zone").innerHTML=zone;
-  $("day").textContent=day;
   $("ch").textContent=`第 ${i+1} 台／共 ${C.length} 台`;
   [...$("list").children].forEach((b,k)=>b.setAttribute("aria-pressed",k===i));
   tick();
 }
 C.forEach((c,k)=>{
   const b=document.createElement("button");
-  b.innerHTML=`${k+1}. ${c[1].replace("及","<br>及<br>")}`;
+  b.innerHTML=`<span class="${c[1].length>7?"long":""}">${k+1}. ${c[1]}</span>`;
   b.onclick=()=>{show(k);scrollTo({top:0,behavior:"smooth"})};
   $("list").append(b);
 });
@@ -103,3 +106,4 @@ setInterval(tick,1000);
 </script>
 </body>
 </html>
+ 
