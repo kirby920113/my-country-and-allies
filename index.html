@@ -45,7 +45,7 @@ button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
   </table>
 </section>
 <div class="remote">
-  <button id="prev">◀ 上一台</button><strong id="ch"></strong><button id="next">下一台 ▶</button>
+  <button id="prev">◀ 上一個國家</button><strong id="ch"></strong><button id="next">下一個國家 ▶</button>
 </div>
 <nav class="list" id="list" aria-label="選擇國家"></nav>
 </main>
@@ -85,7 +85,7 @@ function show(n){
   $("name").innerHTML=`<span class="${zh.length>7?"long":""}">${zh}</span><small>${en}</small>`;
   $("cap").innerHTML=`${cz}<small>${ce}</small>`;
   $("zone").innerHTML=zone;
-  $("ch").textContent=`第 ${i+1} 台／共 ${C.length} 台`;
+  $("ch").textContent=`第 ${i+1} 個國家／共 ${C.length} 個國家`;
   [...$("list").children].forEach((b,k)=>b.setAttribute("aria-pressed",k===i));
   tick();
 }
